@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPC Pro</title>
+<meta name="claude:search" content="A production planning (PPC) hub for a textile manufacturer. It reads the shipment plan, the pending accessories list and the meeting notes, and shows each marketing manager and department the orders and items pending on them. You switch the view by person, tick items done, record a committed date or comment, see what changed since the last plan, and run the meeting from one list. Also called an order tracker, hand-off board or follow-up dashboard.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6F6;--card:#FFFFFF;--soft:#E7EEEE;--ink:#12292B;--mute:#566A6C;--line:#D8E1E1;--accent:#005A60;--on:#FFFFFF;--bad:#B3261E;--badbg:#FBE9E7;--warn:#8A5200;--warnbg:#FFF0D9;--ok:#1E6B3A;--okbg:#E3F3E8;--display:"Archivo",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1A1B;--card:#152627;--soft:#1D3233;--ink:#E8F0F0;--mute:#9DB0B1;--line:#284042;--accent:#5CC3C9;--on:#06282A;--bad:#FF8A80;--badbg:#3A1C1A;--warn:#FFC766;--warnbg:#3A2C10;--ok:#7FD49B;--okbg:#17321F}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1A1B;--card:#152627;--soft:#1D3233;--ink:#E8F0F0;--mute:#9DB0B1;--line:#284042;--accent:#5CC3C9;--on:#06282A;--bad:#FF8A80;--badbg:#3A1C1A;--warn:#FFC766;--warnbg:#3A2C10;--ok:#7FD49B;--okbg:#17321F}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body)}
+button,select,input,textarea{font:inherit;color:inherit}a{color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+p,h1,h2,h3,h4{margin:0}.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1080px;margin:0 auto;padding:16px 16px 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
+.top h1{font:700 24px/1.1 var(--display)}.top .id{flex:1 1 220px;min-width:0}
+#fresh{color:var(--mute);font-size:13px;margin-top:4px}
+#dbs{font-size:13px;color:var(--mute);margin-top:2px}#dbs i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:6px}
+#dbs.ok i{background:var(--ok)}#dbs.off i{background:var(--bad)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 300px}
+.ctl label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);flex:1 1 110px;min-width:0}.ctl label:first-child{flex:2 1 200px}
+.ctl select,.ctl input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px;color:var(--ink);width:100%;min-width:0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs div{max-width:1080px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:10px 10px;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;font-weight:500}
+.tabs button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.tabs em{font-style:normal;font-size:12px;background:var(--warnbg);color:var(--warn);border-radius:999px;padding:1px 7px;margin-left:6px;font-weight:600}
+main{max-width:1080px;margin:0 auto;padding:16px 16px 56px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:0 auto;max-width:480px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;z-index:9}
+</style>
+<header class="top">
+  <div class="id"><h1>PPC Pro</h1><p id="fresh">Loading the plan…</p><p id="dbs"><i></i><span>Connecting to saved responses…</span></p></div>
+  <div class="ctl">
+    <label for="role">View as<select id="role"><option value="admin">Adham (all departments)</option></select></label>
+    <label for="q">Search<input id="q" type="search" placeholder="PO or customer" autocomplete="off"></label>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections"><div id="tabs"></div></nav>
+
+<style>
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.card>h2{font:600 17px/1.25 var(--display);margin-bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between}
+.card>h2 small{font:400 13px var(--body);color:var(--mute)}
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media (min-width:860px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media (min-width:720px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
+button.tile{cursor:pointer}.tile .tl,.tile .ts{color:var(--mute);font-size:13px}
+.tile b{font:700 24px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.tile.bad b{color:var(--bad)}.tile.warn b{color:var(--warn)}
+.meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:4px}.meter i{display:block;height:100%;background:var(--accent)}
+.rows{display:flex;flex-direction:column}
+.arow{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;cursor:pointer}
+.arow:first-child{border-top:0}.arow span:first-child{flex:1;min-width:0}.arow b{font-variant-numeric:tabular-nums}.arow .n{min-width:34px;text-align:center;border-radius:6px;padding:1px 6px;font-weight:600;background:var(--soft)}
+.arow.bad .n{background:var(--badbg);color:var(--bad)}.arow.warn .n{background:var(--warnbg);color:var(--warn)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:4px 8px 6px 0;white-space:nowrap}
+td{padding:7px 8px 7px 0;border-top:1px solid var(--line);vertical-align:top}th.r,td.r{text-align:right;padding-right:0;padding-left:8px}
+tr.go{cursor:pointer}td .bad{color:var(--bad);font-weight:600}
+.chipbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chipbar button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
+.chipbar button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+.chipbar select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font-size:14px}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--soft);white-space:nowrap}
+.chip.bad{background:var(--badbg);color:var(--bad)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.ok{background:var(--okbg);color:var(--ok)}
+.rag{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:12px;font-weight:700;flex:none}
+.rag.R{background:var(--bad);color:var(--card)}.rag.O{background:var(--warn);color:var(--card)}.rag.G{background:var(--ok);color:var(--card)}
+.note{color:var(--mute);padding:14px 0;text-align:center}
+.link{border:0;background:none;color:var(--accent);cursor:pointer;padding:2px 0;font-weight:500;text-decoration:underline}
+.btn{background:var(--accent);color:var(--on);border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn:disabled,.tick:disabled,.rb:disabled{opacity:.5;cursor:default}
+</style>
+<style>
+.it{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.it:first-child{border-top:0}
+.tick{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);background:none;cursor:pointer;padding:0;margin-top:1px;display:grid;place-items:center}
+.it.done .tick{background:var(--ok);border-color:var(--ok)}.it.done .tick::after{content:"";width:8px;height:4px;border:solid var(--card);border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-1px)}
+.itx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.itx .t{font-weight:500;overflow-wrap:anywhere}.it.done .t{color:var(--mute);text-decoration:line-through}
+.itx .m{color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:2px 10px}.itx .m b{color:var(--ink);font-weight:600}.itx .m .bad{color:var(--bad);font-weight:600}.itx .m .warn{color:var(--warn);font-weight:600}
+.resp{font-size:13px;background:var(--soft);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+.ed{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);background:var(--soft);border-radius:8px;padding:10px}
+.ed label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+.ed input,.ed textarea,.ed select,.nb textarea,.nb input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+.ed .act{display:flex;gap:12px;align-items:center}
+.sech{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between;margin:18px 0 8px}.sech:first-child{margin-top:0}
+.sech h2{font:600 17px/1.25 var(--display)}.sech span{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.blks{display:flex;flex-direction:column;gap:8px}
+.blk{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px}
+.blk.rR{border-left-color:var(--bad)}.blk.rO{border-left-color:var(--warn)}.blk.rG{border-left-color:var(--ok)}
+.blk summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;flex-direction:column;gap:4px}.blk summary::-webkit-details-marker{display:none}
+.l1{display:flex;gap:8px;align-items:center;min-width:0}.l1 b{font-weight:600;min-width:0;overflow-wrap:anywhere}.l1 .mm{color:var(--mute);font-size:13px}.l1 .amt{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.l2{color:var(--mute);font-size:13px}.chips{display:flex;flex-wrap:wrap;gap:4px}
+.det{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.det h4{font:600 13px var(--body);color:var(--mute);text-transform:none}
+.ord{padding:8px 0;border-top:1px solid var(--line);font-size:14px}.ord:first-child{border-top:0;padding-top:0}
+.ord .d{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.hist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}.hist b{font-weight:600;white-space:nowrap}
+.nb{background:var(--soft);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.nbr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nbr input{width:auto;flex:0 1 170px}
+.rb{width:34px;height:32px;border-radius:8px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.rb.R{color:var(--bad)}.rb.O{color:var(--warn)}.rb.G{color:var(--ok)}
+.rb.R[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:var(--card)}.rb.O[aria-pressed="true"]{background:var(--warn);border-color:var(--warn);color:var(--card)}.rb.G[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:var(--card)}
+.mt{background:var(--card);border:1px solid var(--line);border-radius:10px}.mt .blk{border:0;border-radius:10px 10px 0 0;border-left:4px solid var(--line)}
+.mt .blk.rR{border-left-color:var(--bad)}.mt .blk.rO{border-left-color:var(--warn)}.mt .blk.rG{border-left-color:var(--ok)}
+.qb{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);font-size:14px}.qb .qt{min-width:0;overflow-wrap:anywhere}
+.chg{display:flex;flex-wrap:wrap;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.chg:first-child{border-top:0}
+.chg b{font-weight:600}.chg .w{margin-left:auto;white-space:nowrap}
+ul.plain{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+</style>
+<main id="view"><p class="note">Loading the plan…</p></main>
+<div id="toast" hidden role="status"></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+function h(tag,props){const e=document.createElement(tag);
+  if(props)for(const k in props){const v=props[k];if(v==null||v===false)continue;
+    if(k==="class")e.className=v;else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v);
+    else if(k.indexOf("-")<0&&k in e)e[k]=v;else e.setAttribute(k,v===true?"":v)}
+  for(let i=2;i<arguments.length;i++)add(e,arguments[i]);return e}
+function add(e,kid){if(kid==null||kid===false)return;if(Array.isArray(kid)){kid.forEach(k=>add(e,k));return}e.append(kid.nodeType?kid:document.createTextNode(String(kid)))}
+const MON="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let TODAY=iso(new Date()),PLANY=2026;
+const fd=s=>{if(!s)return"";const y=+s.slice(0,4);return +s.slice(8,10)+" "+MON[+s.slice(5,7)-1]+(y<PLANY?" "+y:"")};
+const dd=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const plus=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10);
+const money=v=>{v=Math.round(v||0);return v>=1e6?"$"+(v/1e6).toFixed(2)+"M":v>=1e3?"$"+Math.round(v/1e3)+"k":"$"+v};
+const last=a=>a&&a.length?a[a.length-1]:"";
+const sum=(a,f)=>a.reduce((t,x)=>t+(f(x)||0),0);
+const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s||"");
+const chip=(text,cls)=>h("span",{class:"chip "+(cls||"")},text);
+const note=text=>h("p",{class:"note"},text);
+function card(title,small){const c=h("section",{class:"card"},h("h2",null,title,small?h("small",null,small):null));for(let i=2;i<arguments.length;i++)add(c,arguments[i]);return c}
+
+const TABS=[["home","Home"],["pending","Pending"],["orders","Orders"],["changes","Changes"],["meeting","Meeting"],["setup","Setup"]];
+const S={tab:"home",role:"admin",q:"",of:"all",who:"",ist:"open",ik:"all",idept:"",mf:"priority",open:new Set(),edit:null,addOpen:false,cap:60,copy:""};
+let META=null,BLOCKS=[],ITEMS=[],PO={},SHORT={},DEPT={},MGR={},PUR=new Set();
+const DB={api:null,ready:false,state:"wait",resp:new Map(),acts:new Map(),notes:new Map()};
+
+/* ---------- data ---------- */
+function derive(o,b){const t=TODAY,i=last(o.insp),g=last(o.grey),f=last(o.fold);let st,due="";
+  if(b.sec.short==="Ready"||o.st==="Ready"){st="ready";due=i}
+  else if(!i&&!g&&!f)st="plan";
+  else if(!o.gc&&g&&g>t){st="greige";due=g}
+  else if(!o.fc&&f){st="processing";due=f}
+  else if(!o.gc&&g&&!o.fc){st="greige";due=g}
+  else{st="cmt";due=i}
+  o.stage=st;o.due=due;o.gq=!o.gc&&!!g&&g<=t;o.fq=!o.fc&&!!f&&f<t;o.late=st!=="ready"&&!!i&&i<t;o.rev=Math.max(0,(o.insp||[]).length-1)}
+function waitText(o){const t=TODAY;
+  if(o.stage==="ready")return o.due?"Ready since "+fd(o.due):"Ready, not shipped";
+  if(o.stage==="plan")return"No dates in the plan";
+  if(o.stage==="greige")return o.due>t?"Greige due "+fd(o.due):"Greige date "+fd(o.due)+" passed, not marked complete";
+  if(o.stage==="processing")return(o.due<t?"Fold date "+fd(o.due)+" passed":"Fold due "+fd(o.due))+(o.gq?", greige not marked complete":"");
+  return o.due?(o.due<t?"In CMT, inspection date passed":"In CMT"):"In CMT"}
+function linkItem(it){it.blocks=[...new Set(it.pos.map(p=>PO[p]&&PO[p].b).filter(Boolean))];
+  const ins=it.pos.map(p=>PO[p]?last(PO[p].o.insp):"").filter(Boolean).sort();it.insp=ins[0]||"";
+  if(!it.mm){const m=[...new Set(it.blocks.map(b=>b.mm))];if(m.length===1)it.mm=m[0]}
+  it.text=(it.t+" "+(it.person||"")+" "+it.blocks.map(b=>b.text).join(" ")).toLowerCase();return it}
+function prepare(){PLANY=+META.plan_date.slice(0,4);PO={};SHORT={};
+  META.depts.forEach(d=>DEPT[d.k]=d);META.managers.forEach(m=>MGR[m.code]=m);
+  const rank=["plan","greige","processing","cmt","ready"];
+  for(const b of BLOCKS){b.sec=META.sections[b.si];b.key=b.orders[0].po;
+    for(const o of b.orders){PO[o.po]={b:b,o:o};derive(o,b);(SHORT[o.s]=SHORT[o.s]||[]).push(o.po);const base=o.s.split("-")[0];if(base!==o.s)(SHORT[base]=SHORT[base]||[]).push(o.po)}
+    b.insp=[...new Set(b.orders.map(o=>last(o.insp)).filter(Boolean))].sort();
+    b.late=b.orders.some(o=>o.late);b.flag=b.orders.some(o=>o.flag);b.changed=b.orders.some(o=>o.chg);
+    b.stage=b.orders.map(o=>o.stage).sort((x,y)=>rank.indexOf(x)-rank.indexOf(y))[0];
+    b.rep=b.orders.filter(o=>o.stage===b.stage).sort((x,y)=>(x.due||"9").localeCompare(y.due||"9"))[0];
+    b.rev=Math.max.apply(null,b.orders.map(o=>o.rev));
+    let mv=0;b.isNew=false;for(const o of b.orders){const c=o.chg;if(!c)continue;if(c.new)b.isNew=true;if(c.i){const d=dd(c.i[0],c.i[1]);if(Math.abs(d)>Math.abs(mv))mv=d}}
+    b.mv=mv;b.text=(b.cust+" "+b.cs+" "+b.mm+" "+b.label+" "+b.orders.map(o=>o.s+" "+o.po).join(" ")).toLowerCase()}
+  ITEMS.forEach(linkItem);PUR=new Set();ITEMS.forEach(it=>{if(it.dept==="purchase")it.pos.forEach(p=>PUR.add(p))})}
+function allItems(){const out=ITEMS.slice();
+  DB.acts.forEach((v,id)=>{const t=String(v.t||v.title||"");if(!t)return;
+    out.push(linkItem({id:id,k:"man",manual:true,dept:DEPT[v.dept]?v.dept:"other",person:String(v.person||""),mm:"",pos:(Array.isArray(v.pos)?v.pos:[]).filter(p=>PO[p]),t:t,due:isDate(v.due)?v.due:"",src:"Added in the hub"+(isDate(v.created)?" "+fd(v.created):"")}))});
+  return out}
+const ist=it=>(it.manual?DB.acts.get(it.id):DB.resp.get(it.id))||{};
+const isOpen=it=>!ist(it).done;
+const curRag=b=>{const n=DB.notes.get(b.key);return(n&&n.rag)||b.rag||""};
+
+/* ---------- who sees what ---------- */
+function roleObj(){if(S.role==="admin")return{t:"admin"};const p=S.role.split(":");return{t:p[0],k:p[1]}}
+function orderIn(o,b,r){if(r.t==="admin")return true;if(r.t==="mm")return b.mm===r.k;
+  switch(r.k){case"purchase":return PUR.has(o.po);case"greige":return!o.gc&&!!last(o.grey);case"processing":return o.stage==="processing"||(!o.fc&&!!last(o.fold));
+    case"cmt":return o.stage==="cmt"||/CMT/.test(o.st);case"dispatch":return o.stage==="ready";default:return true}}
+const blockIn=(b,r)=>b.orders.some(o=>orderIn(o,b,r));
+function mine(it,r){if(r.t==="admin")return it.dept==="mgmt"||it.person==="Adham";if(r.t==="mm")return it.dept==="marketing"&&it.mm===r.k&&(!it.person||it.person===(MGR[r.k]||{}).name);return it.dept===r.k}
+function inView(it,r){if(r.t==="admin"||r.k==="ppc"||r.k==="marketing")return true;return mine(it,r)||it.blocks.some(b=>blockIn(b,r))}
+const matchB=b=>!S.q||b.text.indexOf(S.q)>=0;
+const matchI=it=>!S.q||it.text.indexOf(S.q)>=0;
+const urg=it=>it.due||it.insp||"9999";
+const byUrg=(a,b)=>urg(a).localeCompare(urg(b))||a.t.localeCompare(b.t);
+function context(){const r=roleObj(),items=allItems(),openB=new Map(),respB=new Set();
+  for(const it of items){const s=ist(it);if(!s.done)it.blocks.forEach(b=>openB.set(b,(openB.get(b)||0)+1));if(s.commit||s.note||s.done)it.blocks.forEach(b=>respB.add(b))}
+  BLOCKS.forEach(b=>{if(DB.notes.has(b.key))respB.add(b)});return{r:r,items:items,openB:openB,respB:respB}}
+const OF={all:{l:"All",f:()=>true},late:{l:"Late",f:b=>b.late},rag:{l:"Red or orange",f:b=>{const r=curRag(b);return r==="R"||r==="O"}},
+  open:{l:"Open items",f:(b,C)=>!!C.openB.get(b)},chg:{l:"Changed",f:b=>b.changed},red:{l:"Red at the last meeting",f:b=>curRag(b)==="R"},
+  flag:{l:"Flagged by PPC",f:b=>b.flag},later:{l:"Moved later",f:b=>b.mv>0},
+  acc7:{l:"Open items, inspection within 7 days",f:(b,C)=>!!C.openB.get(b)&&b.stage!=="ready"&&b.insp.length>0&&b.insp[0]<=plus(TODAY,7)},
+  gq:{l:"Greige date passed",f:b=>b.orders.some(o=>o.gq)},fq:{l:"Fold date passed",f:b=>b.orders.some(o=>o.fq)},
+  ready:{l:"Ready, not shipped",f:b=>b.sec.short==="Ready"},rev:{l:"Revised 3 times or more",f:b=>b.rev>=3},nodate:{l:"No inspection date",f:b=>!b.insp.length}};
+const ALERTS=[["late","Inspection date passed, not ready","bad"],["red","Red at the last meeting","bad"],["acc7","Open items and inspection within 7 days","warn"],["later","Inspection moved later since the last plan","warn"],["flag","Flagged as a problem by PPC","warn"],["fq","Fold date passed, not marked complete","warn"],["gq","Greige date passed, not marked complete","warn"],["rev","Inspection date revised 3 times or more",""],["ready","Ready, not shipped",""],["nodate","No inspection date",""]];
+
+/* ---------- saving ---------- */
+const QUEUE=new Map();
+function toast(msg){const t=$("toast");t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},5000)}
+function write(path,fn){const p=(QUEUE.get(path)||Promise.resolve()).then(fn).catch(()=>toast("That change could not be saved. Check the connection and try again."));QUEUE.set(path,p);return p}
+const stamp=()=>({at:new Date().toISOString(),as:S.role});
+function setResp(it,patch){if(!DB.ready)return;
+  if(it.manual)return write("actions/"+it.id,()=>DB.api.doc("actions/"+it.id).update(patch));
+  const doc=Object.assign({},DB.resp.get(it.id)||{},patch,stamp(),{label:it.t.slice(0,120)});
+  return write("resp/"+it.id,()=>DB.api.doc("resp/"+it.id).set(doc))}
+function setNote(b,patch){if(!DB.ready)return;const doc=Object.assign({rag:"",text:"",date:""},DB.notes.get(b.key)||{},patch,stamp(),{label:b.cs+" "+b.label});
+  return write("notes/"+b.key,()=>DB.api.doc("notes/"+b.key).set(doc))}
+function clearNote(b){if(!DB.ready)return;return write("notes/"+b.key,()=>DB.api.doc("notes/"+b.key).delete())}
+function connect(){const names=["resp","actions","notes"],seen={};
+  const timer=setTimeout(()=>{if(!DB.ready&&DB.state==="wait"){DB.state="slow";paint()}},10000);
+  names.forEach(n=>{DB.api.collection(n).onSnapshot(snap=>{const m=new Map();snap.docs.forEach(d=>{const v=d.data();if(v)m.set(d.id,v)});
+      if(n==="resp")DB.resp=m;else if(n==="actions")DB.acts=m;else DB.notes=m;
+      if(!snap.metadata||snap.metadata.fromCache===false)seen[n]=1;
+      if(names.every(x=>seen[x])){DB.ready=true;DB.state="ok";clearTimeout(timer)}paint()},
+    ()=>{DB.ready=false;DB.state="off";clearTimeout(timer);paint()})})}
+
+/* ---------- pieces ---------- */
+function ownerLabel(it){const d=it.dept==="marketing"&&it.mm?"Marketing "+it.mm:(DEPT[it.dept]||{}).name||it.dept;return it.person?d+" · "+it.person:d}
+function poLabel(it){if(!it.blocks.length)return"";const by=new Map();
+  it.blocks.forEach(b=>{const own=b.orders.filter(o=>it.pos.indexOf(o.po)>=0);if(!by.has(b.cs))by.set(b.cs,[]);by.get(b.cs).push(own.length===b.orders.length?b.label:own.map(o=>o.s).join(", "))});
+  return[...by.entries()].map(e=>e[0]+" "+e[1].join(", ")).join("; ")}
+function roleLabel(v){if(!v||v==="admin")return"Adham";const p=String(v).split(":");return p[0]==="mm"?p[1]:(DEPT[p[1]]||{}).name||p[1]}
+function itemRow(it){const s=ist(it),open=!s.done,m=h("p",{class:"m"});
+  const po=poLabel(it);if(po)m.append(h("b",null,po));m.append(h("span",null,ownerLabel(it)));
+  if(it.k==="ap"||it.k==="am"){m.append(h("span",null,it.since?"since "+fd(it.since)+" ("+Math.max(0,dd(it.since,TODAY))+" d)":"no demand date"));
+    if(it.insp)m.append(h("span",{class:open&&it.insp<TODAY?"bad":open&&it.insp<=plus(TODAY,7)?"warn":null},"order inspects "+fd(it.insp)))}
+  else if(it.due)m.append(h("span",{class:open&&it.due<TODAY?"bad":null},(open&&it.due<TODAY?"overdue, due ":"due ")+fd(it.due)+(it.duel?" ("+it.duel+")":"")));
+  else if(it.duel)m.append(h("span",null,it.duel));
+  if(it.k==="cf")m.append(chip("To confirm"));if(it.carry)m.append(chip("Carried forward"));
+  m.append(h("span",null,it.src||""));if(s.done&&isDate(s.doneAt))m.append(h("span",null,"done "+fd(s.doneAt)));
+  const x=h("div",{class:"itx"},h("p",{class:"t"},it.t),it.n?h("p",{class:"mute"},it.n):null,m);
+  if(s.commit||s.note)x.append(h("p",{class:"resp"},s.commit?h("b",null,"Committed "+fd(s.commit)+(s.note?": ":"")):null,s.note||"",s.as?h("span",{class:"mute"}," · recorded as "+roleLabel(s.as)):null));
+  if(S.edit===it.id){const d=h("input",{type:"date",value:s.commit||""}),t=h("textarea",{rows:2,value:s.note||"",placeholder:"What is the status, and what do you need?"});
+    x.append(h("div",{class:"ed"},h("label",null,"Committed date",d),h("label",null,"Comment",t),h("div",{class:"act"},
+      h("button",{type:"button",class:"btn",onclick:()=>{S.edit=null;setResp(it,{commit:d.value||"",note:t.value.trim()});render()}},"Save"),
+      h("button",{type:"button",class:"link",onclick:()=>{S.edit=null;render()}},"Cancel"))))}
+  else if(DB.ready){const a=h("div",{class:"act",style:"display:flex;gap:14px"},h("button",{type:"button",class:"link",onclick:()=>{S.edit=it.id;render()}},s.commit||s.note?"Edit response":"Respond"));
+    if(it.manual)a.append(h("button",{type:"button",class:"link",onclick:e=>{const bt=e.currentTarget;if(bt.dataset.sure){write("actions/"+it.id,()=>DB.api.doc("actions/"+it.id).delete())}else{bt.dataset.sure="1";bt.textContent="Tap again to delete"}}},"Delete"));x.append(a)}
+  return h("div",{class:"it"+(s.done?" done":"")},h("button",{type:"button",class:"tick",disabled:!DB.ready,"aria-label":(s.done?"Reopen: ":"Mark done: ")+it.t,onclick:()=>setResp(it,{done:!s.done,doneAt:s.done?"":TODAY})}),x)}
+const chainText=(a,done)=>done?"complete":a&&a.length?a.map(fd).join(" → "):"–";
+const datesText=o=>"Greige "+chainText(o.grey,o.gc)+" · Fold "+chainText(o.fold,o.fc)+" · Insp "+chainText(o.insp);
+const moveText=c=>"inspection "+fd(c.i[0])+" → "+fd(c.i[1])+" ("+(c.i[1]>c.i[0]?"+":"−")+Math.abs(dd(c.i[0],c.i[1]))+" d)";
+function orderLine(o,showRem,shared){const e=h("div",{class:"ord"},h("div",null,h("b",null,o.s)," ",o.prod||"",o.m?" · "+o.m.toLocaleString("en-US")+" m":"",o.unit?" · "+o.unit:""),
+    h("div",{class:"d"},money(o.bal)+" · "+(o.st&&o.st!=="–"?o.st:"no status in the plan")+(shared?"":" · "+waitText(o))),
+    shared?null:h("div",{class:"d"},datesText(o)));
+  if(showRem&&o.rp)e.append(h("div",{class:"d"},"PPC remark: "+o.rp));if(o.x)e.append(h("div",{class:"d"},"Note in the plan: "+o.x));
+  const c=o.chg;if(c){const p=[];if(c.new)p.push("new in the plan");if(c.split)p.push("PO split");if(c.i&&!shared)p.push(moveText(c));
+    if(c.b)p.push("balance "+money(c.b[0])+" → "+money(c.b[1]));if(c.sec&&!c.i)p.push("was in "+c.sec);if(p.length)e.append(h("div",{class:"d"},"Since "+fd(META.prev_date)+": "+p.join("; ")))}
+  return e}
+function noteBox(b){const cur=DB.notes.get(b.key)||{};let rag=cur.rag||"";
+  const btns=["R","O","G"].map(x=>h("button",{type:"button",class:"rb "+x,"aria-pressed":String(rag===x),disabled:!DB.ready,"aria-label":{R:"Red",O:"Orange",G:"Green"}[x],onclick:()=>{rag=rag===x?"":x;btns.forEach(q=>q.setAttribute("aria-pressed",String(q.textContent===rag)))}},x));
+  const ta=h("textarea",{rows:2,value:cur.text||"",disabled:!DB.ready,placeholder:"Decision, owner and date for the next minutes","aria-label":"Note for "+b.cs+" "+b.label});
+  const dt=h("input",{type:"date",value:cur.date||"",disabled:!DB.ready,"aria-label":"New date agreed"});
+  return h("div",{class:"nb"},h("h4",null,"Note for the next meeting"),h("div",{class:"nbr"},btns,dt),ta,h("div",{class:"nbr"},
+    h("button",{type:"button",class:"btn",disabled:!DB.ready,onclick:()=>setNote(b,{rag:rag,text:ta.value.trim(),date:dt.value||""})},"Save note"),
+    cur.at?h("button",{type:"button",class:"link",onclick:()=>clearNote(b)},"Clear"):null,cur.at?h("span",{class:"mute"},"Saved "+fd(iso(new Date(cur.at)))+(cur.as?" as "+roleLabel(cur.as):"")):null))}
+function blockDetail(b,C){const d=h("div",{class:"det"});
+  if(b.min)d.append(h("p",null,h("b",null,"Minutes "+fd(b.ragd)+": "),b.min));
+  const rems=[...new Set(b.orders.map(o=>o.rp||"").filter(Boolean))];if(rems.length===1)d.append(h("p",null,h("b",null,"PPC remark: "),rems[0]));
+  const sig=o=>JSON.stringify([o.grey,o.gc,o.fold,o.fc,o.insp,o.chg&&o.chg.i,o.stage]),shared=b.orders.length>1&&b.orders.every(o=>sig(o)===sig(b.orders[0])),o0=b.orders[0];
+  if(shared)d.append(h("p",{class:"ord d",style:"padding:0"},"All "+b.orders.length+" POs: "+datesText(o0)+" · "+waitText(o0)+(o0.chg&&o0.chg.i?". Since "+fd(META.prev_date)+": "+moveText(o0.chg):"")));
+  d.append(h("div",null,b.orders.map(o=>orderLine(o,rems.length>1,shared))));
+  if(b.club)d.append(h("p",{class:"mute"},"Ships together with PO "+b.club.join(", ")));
+  const its=C.items.filter(it=>it.blocks.indexOf(b)>=0).sort((x,y)=>(isOpen(y)-isOpen(x))||byUrg(x,y));
+  if(its.length)d.append(h("h4",null,"Pending items for this shipment"),h("div",null,its.map(itemRow)));
+  if(b.hist)d.append(h("h4",null,"Meeting notes, newest first"),h("ul",{class:"hist"},b.hist.slice().reverse().map(x=>h("li",null,h("b",null,fd(x.d)+(x.r?" · "+x.r:"")+(x.p?" · "+x.p.join(", "):"")+" "),x.t))));
+  d.append(noteBox(b));return d}
+function inspText(b){if(!b.insp.length)return"No inspection date";const a=b.insp[0],z=last(b.insp);return"Insp "+(a===z?fd(a):fd(a)+" to "+fd(z))+(b.rev?" (revised "+b.rev+"×)":"")}
+function blockEl(b,C,meeting){const rag=curRag(b),n=C.openB.get(b)||0,cs=[];
+  if(b.late)cs.push(chip("Late","bad"));if(n)cs.push(chip(n+" open","warn"));
+  if(b.mv)cs.push(chip((b.mv>0?"+":"−")+Math.abs(b.mv)+" d",b.mv>0?"warn":"ok"));if(b.isNew)cs.push(chip("New"));if(b.flag)cs.push(chip("PPC flag"));
+  if(meeting&&C.respB.has(b))cs.push(chip("Response recorded","ok"));
+  const det=h("details",{class:"blk"+(rag?" r"+rag:""),open:S.open.has(b.key)},h("summary",null,
+    h("span",{class:"l1"},rag?h("span",{class:"rag "+rag,title:{R:"Red",O:"Orange",G:"Green"}[rag]},rag):null,h("b",null,b.cs+" "+b.label),h("span",{class:"mm"},b.mm),h("span",{class:"amt"},money(b.bal))),
+    h("span",{class:"l2"},inspText(b)+" · "+waitText(b.rep)),cs.length?h("span",{class:"chips"},cs):null));
+  const fill=()=>{if(!det.dataset.f){det.dataset.f="1";det.append(blockDetail(b,C))}};
+  det.addEventListener("toggle",()=>{if(det.open){S.open.add(b.key);fill()}else S.open.delete(b.key)});if(S.open.has(b.key))fill();
+  if(!meeting)return det;const cur=DB.notes.get(b.key)||{};
+  return h("div",{class:"mt"},det,h("div",{class:"qb"},["R","O","G"].map(x=>h("button",{type:"button",class:"rb "+x,"aria-pressed":String(cur.rag===x),disabled:!DB.ready,"aria-label":"Mark "+{R:"red",O:"orange",G:"green"}[x]+": "+b.cs+" "+b.label,onclick:()=>setNote(b,{rag:cur.rag===x?"":x})},x)),
+    cur.text||cur.date?h("span",{class:"qt"},(cur.date?"New date "+fd(cur.date)+(cur.text?". ":""):"")+(cur.text||"")):h("span",{class:"mute"},b.min?"Last minutes: "+b.min:"No note yet")))}
+const chips=(opts,cur,set)=>opts.map(o=>h("button",{type:"button","aria-pressed":String(cur===o[0]),onclick:()=>{set(o[0]);render()}},o[1]));
+function go(tab,of){S.tab=tab;if(of)S.of=of;S.cap=60;try{location.hash=tab}catch(e){}render();window.scrollTo(0,0)}
+
+/* ---------- views ---------- */
+function vHome(C){const r=C.r,bs=BLOCKS.filter(b=>blockIn(b,r)),os=[];bs.forEach(b=>b.orders.forEach(o=>{if(orderIn(o,b,r))os.push(o)}));
+  const tile=(label,big,sub,cls,fn)=>h(fn?"button":"div",{class:"tile "+(cls||""),type:fn?"button":null,onclick:fn||null},h("span",{class:"tl"},label),h("b",null,big),h("span",{class:"ts"},sub||""));
+  const tiles=h("div",{class:"tiles"}),wrap=h("div",{class:"stack"},tiles);
+  if(r.t==="admin"){const m=META.month||{},wk=META.sections[1];
+    tiles.append(tile("Yet to ship",money(META.totals.yet),META.totals.n+" orders","",()=>go("orders","all")),tile("Ready, not shipped",money(META.totals.ready),META.sections[0].n+" orders","",()=>go("orders","ready")));
+    if(wk)tiles.append(tile("Plan "+wk.short.replace(/-/g," "),money(wk.total),wk.n+" orders"));
+    if(m.target)tiles.append(h("div",{class:"tile"},h("span",{class:"tl"},(m.month||"Month")+" shipped"),h("b",null,money(m.shipped)),h("span",{class:"ts"},"of "+money(m.target)+" target"),h("span",{class:"meter"},h("i",{style:"width:"+Math.min(100,Math.round(100*m.shipped/m.target))+"%"}))))}
+  else{const lateO=os.filter(o=>o.late),soon=os.filter(o=>{const i=last(o.insp);return o.stage!=="ready"&&i>=TODAY&&i<=plus(TODAY,7)}),my=C.items.filter(it=>mine(it,r)&&isOpen(it)),old=my.map(it=>it.since||"").filter(Boolean).sort()[0];
+    tiles.append(tile(r.t==="mm"?"My orders":"Orders in my view",money(sum(os,o=>o.bal)),os.length+" orders","",()=>go("orders","all")),
+      tile("Inspection date passed",money(sum(lateO,o=>o.bal)),lateO.length+" orders",lateO.length?"bad":"",()=>go("orders","late")),
+      tile("Inspecting in 7 days",money(sum(soon,o=>o.bal)),soon.length+" orders"),
+      tile("Open items on me",String(my.length),old?"oldest since "+fd(old):"",my.length?"warn":"",()=>{S.who="me";S.ist="open";go("pending")}))}
+  const mineOpen=C.items.filter(it=>mine(it,r)&&isOpen(it)).sort(byUrg),others=r.t==="admin"?[]:C.items.filter(it=>!mine(it,r)&&inView(it,r)&&isOpen(it)&&it.blocks.length).sort(byUrg);
+  const more=(n,who)=>n>5?h("button",{type:"button",class:"link",onclick:()=>{S.who=who;S.ist="open";go("pending")}},"See all "+n):null;
+  const two=h("div",{class:"two"});wrap.append(two);
+  two.append(card(r.t==="admin"?"Pending on you":"Pending on me",mineOpen.length+" open",mineOpen.length?[h("div",null,mineOpen.slice(0,5).map(itemRow)),more(mineOpen.length,"me")]:note("Nothing is pending here.")));
+  if(r.t!=="admin")two.append(card(r.t==="mm"?"Waiting on others for my orders":"Waiting on others for these orders",others.length+" open",others.length?[h("div",null,others.slice(0,5).map(itemRow)),more(others.length,"others")]:note("Nothing is waiting on other departments.")));
+  const al=h("div",{class:"rows"});ALERTS.forEach(a=>{const hit=bs.filter(b=>OF[a[0]].f(b,C));if(!hit.length)return;
+    al.append(h("button",{type:"button",class:"arow "+a[2],onclick:()=>go("orders",a[0])},h("span",null,a[1]),h("b",null,money(sum(hit,b=>b.bal))),h("span",{class:"n"},hit.length)))});
+  two.append(card("Needs attention","shipments and value",al.childNodes.length?al:note("Nothing needs attention in this view.")));
+  if(r.t==="admin"){const open=C.items.filter(isOpen);
+    const dt=h("tbody");META.depts.forEach(d=>{const its=open.filter(it=>it.dept===d.k);if(!its.length)return;const over=its.filter(it=>(it.due&&it.due<TODAY)||(!it.due&&it.insp&&it.insp<TODAY)).length,old=its.map(it=>it.since||"").filter(Boolean).sort()[0];
+      dt.append(h("tr",{class:"go",onclick:()=>{S.who="all";S.idept=d.k;S.ist="open";go("pending")}},h("td",null,d.name,d.lead?h("div",{class:"mute"},d.lead):null),h("td",{class:"r"},its.length),h("td",{class:"r"},over?h("span",{class:"bad"},over):"0"),h("td",{class:"r"},old?Math.max(0,dd(old,TODAY))+" d":"")))});
+    two.append(card("Open items by department","tap a row to open its list",h("div",{class:"tw"},h("table",null,h("thead",null,h("tr",null,h("th",null,"Department"),h("th",{class:"r"},"Open"),h("th",{class:"r"},"Past date"),h("th",{class:"r"},"Oldest"))),dt))));
+    const mt=h("tbody");META.managers.map(m=>{const b2=BLOCKS.filter(b=>b.mm===m.code),o2=[].concat.apply([],b2.map(b=>b.orders));return{m:m,o:o2,bal:sum(o2,o=>o.bal),late:o2.filter(o=>o.late),it:open.filter(it=>it.dept==="marketing"&&it.mm===m.code).length}}).sort((x,y)=>y.bal-x.bal).forEach(x=>{
+      mt.append(h("tr",{class:"go",onclick:()=>{setRole("mm:"+x.m.code);go("home")}},h("td",null,x.m.code,h("div",{class:"mute"},x.m.name||"name to confirm")),h("td",{class:"r"},x.o.length),h("td",{class:"r"},money(x.bal)),h("td",{class:"r"},x.late.length?h("span",{class:"bad"},money(sum(x.late,o=>o.bal))):"–"),h("td",{class:"r"},x.it)))});
+    two.append(card("By marketing manager","tap a row to see their view",h("div",{class:"tw"},h("table",null,h("thead",null,h("tr",null,h("th",null,"Manager"),h("th",{class:"r"},"Orders"),h("th",{class:"r"},"Balance"),h("th",{class:"r"},"Late"),h("th",{class:"r"},"Items"))),mt))))}
+  if(META.prev_date){const ch=os.filter(o=>o.chg),lat=ch.filter(o=>o.chg.i&&o.chg.i[1]>o.chg.i[0]).length,ear=ch.filter(o=>o.chg.i&&o.chg.i[1]<o.chg.i[0]).length,nw=ch.filter(o=>o.chg.new).length,gone=META.gone.filter(g=>r.t!=="mm"||g.mm===r.k);
+    two.append(card("Since the plan of "+fd(META.prev_date),null,h("ul",{class:"plain"},h("li",null,lat+" orders moved later, "+ear+" moved earlier"),h("li",null,nw+" new orders"),h("li",null,gone.length+" orders left the plan ("+money(sum(gone,g=>g.bal))+")")),h("p",{style:"margin-top:8px"},h("button",{type:"button",class:"link",onclick:()=>go("changes")},"Open the changes"))))}
+  return wrap}
+function vPending(C){const r=C.r,who=S.who||(r.t==="admin"?"all":"me"),wrap=h("div",{class:"stack"});
+  let list=C.items.filter(it=>who==="me"?mine(it,r):who==="others"?(!mine(it,r)&&inView(it,r)):inView(it,r));
+  if(S.idept&&who!=="me")list=list.filter(it=>it.dept===S.idept);
+  if(S.ik!=="all")list=list.filter(it=>(it.k==="ap"||it.k==="am")===(S.ik==="acc"));list=list.filter(matchI);
+  const nOpen=list.filter(isOpen).length,nDone=list.length-nOpen;list=list.filter(it=>(S.ist==="open")===isOpen(it)).sort(byUrg);
+  const bar=h("div",{class:"chipbar"},chips(r.t==="admin"?[["all","Everyone"],["me","On me"]]:[["me","On me"],["others","On others, my orders"],["all","All"]],who,v=>{S.who=v;S.cap=60}),
+    chips([["open","Open "+nOpen],["done","Done "+nDone]],S.ist,v=>{S.ist=v;S.cap=60}),chips([["all","All kinds"],["acc","Accessories"],["act","Actions"]],S.ik,v=>{S.ik=v;S.cap=60}));
+  if(who!=="me"){const sel=h("select",{"aria-label":"Department",onchange:e=>{S.idept=e.target.value;render()}},h("option",{value:""},"All departments"),META.depts.map(d=>h("option",{value:d.k,selected:S.idept===d.k},d.name)));bar.append(sel)}
+  const c=card(S.ist==="open"?"Open items":"Done items",list.length+" shown",list.length?h("div",null,list.slice(0,S.cap).map(itemRow)):note(S.q?"Nothing matches the search.":"Nothing here."));
+  if(list.length>S.cap)c.append(h("button",{type:"button",class:"link",onclick:()=>{S.cap=1e4;render()}},"Show all "+list.length));
+  wrap.append(bar,c);
+  const add=card("Add an action",null);
+  if(!DB.ready)add.append(note("Actions can be added once saved responses are connected."));
+  else if(!S.addOpen)add.append(h("button",{type:"button",class:"link",onclick:()=>{S.addOpen=true;render()}},"Add an action that is not in the files"));
+  else{const t=h("input",{maxLength:240,placeholder:"What needs to happen"}),d=h("select",null,META.depts.map(x=>h("option",{value:x.k},x.name))),p=h("input",{maxLength:40,placeholder:"Name"}),po=h("input",{maxLength:80,placeholder:"For example 1359, 1436"}),du=h("input",{type:"date"});
+    add.append(h("div",{class:"ed"},h("label",null,"Action",t),h("label",null,"Department",d),h("label",null,"Person (optional)",p),h("label",null,"PO numbers (optional)",po),h("label",null,"Due date (optional)",du),h("div",{class:"act"},
+      h("button",{type:"button",class:"btn",onclick:()=>{const text=t.value.trim();if(!text){toast("Write what needs to happen first.");return}
+        const pos=[];po.value.split(/[^0-9A-Za-z-]+/).forEach(x=>(SHORT[x.toUpperCase()]||[]).forEach(q=>{if(pos.indexOf(q)<0)pos.push(q)}));
+        S.addOpen=false;write("actions",()=>DB.api.collection("actions").add({t:text,dept:d.value,person:p.value.trim(),pos:pos,due:du.value||"",done:false,doneAt:"",created:TODAY,as:S.role}));render()}},"Add"),
+      h("button",{type:"button",class:"link",onclick:()=>{S.addOpen=false;render()}},"Cancel"))))}
+  wrap.append(add);return wrap}
+function vOrders(C){const r=C.r,f=OF[S.of]||OF.all,base=["all","late","rag","open","chg"],wrap=h("div");
+  const bs=BLOCKS.filter(b=>blockIn(b,r)&&f.f(b,C)&&matchB(b));
+  wrap.append(h("div",{class:"chipbar"},chips((base.indexOf(S.of)<0?base.concat([S.of]):base).map(k=>[k,OF[k].l]),S.of,v=>{S.of=v})));
+  if(!bs.length){wrap.append(note(S.q?"No shipment matches the search.":"No shipment matches this filter."));return wrap}
+  META.sections.forEach(sec=>{const inS=bs.filter(b=>b.si===sec.i);if(!inS.length)return;
+    wrap.append(h("div",{class:"sech"},h("h2",null,sec.name),h("span",null,money(sum(inS,b=>b.bal))+" · "+sum(inS,b=>b.orders.length)+" orders")),h("div",{class:"blks"},inS.map(b=>blockEl(b,C))))});
+  return wrap}
+function vChanges(C){const r=C.r,wrap=h("div",{class:"stack"});
+  if(!META.prev_date){wrap.append(note("No earlier plan is loaded to compare with."));return wrap}
+  const later=[],earlier=[],nw=[],bal=[];
+  BLOCKS.filter(b=>blockIn(b,r)&&matchB(b)).forEach(b=>{const mv=new Map();
+    b.orders.forEach(o=>{const c=o.chg;if(!c)return;if(c.new)nw.push([b,o]);if(c.b)bal.push([b,o]);if(c.i){const k=c.i.join(">");if(!mv.has(k))mv.set(k,[]);mv.get(k).push(o)}});
+    mv.forEach((os,k)=>{const p=k.split(">");(p[1]>p[0]?later:earlier).push({b:b,os:os,a:p[0],z:p[1],d:dd(p[0],p[1])})})});
+  later.sort((x,y)=>y.d-x.d);earlier.sort((x,y)=>x.d-y.d);
+  const name=(b,os)=>b.cs+" "+(os.length===b.orders.length?b.label:os.map(o=>o.s).join(", "));
+  const open=b=>()=>{S.open.add(b.key);S.q=b.orders[0].s.toLowerCase();$("q").value=b.orders[0].s;go("orders","all")};
+  const mvRow=m=>h("div",{class:"chg"},h("button",{type:"button",class:"link",onclick:open(m.b)},name(m.b,m.os)),h("span",null,fd(m.a)+" → "+fd(m.z)),h("span",{class:"w"},h("b",null,(m.d>0?"+":"−")+Math.abs(m.d)+" d")," · "+money(sum(m.os,o=>o.bal))));
+  const gone=META.gone.filter(g=>(r.t!=="mm"||g.mm===r.k)&&(!S.q||(g.cs+" "+g.s+" "+g.po).toLowerCase().indexOf(S.q)>=0));
+  wrap.append(h("p",{class:"mute"},"Plan of "+fd(META.plan_date)+" compared with the plan of "+fd(META.prev_date)+"."),
+    card("Inspection moved later",later.length+" shipments",later.length?h("div",null,later.map(mvRow)):note("None.")),
+    card("Inspection moved earlier",earlier.length+" shipments",earlier.length?h("div",null,earlier.map(mvRow)):note("None.")),
+    card("New in the plan",nw.length+" orders",nw.length?h("div",null,nw.map(x=>h("div",{class:"chg"},h("button",{type:"button",class:"link",onclick:open(x[0])},x[0].cs+" "+x[1].s),h("span",null,inspText(x[0])),h("span",{class:"w"},money(x[1].bal))))):note("None.")),
+    card("Left the plan",gone.length+" orders, "+money(sum(gone,g=>g.bal)),gone.length?[h("p",{class:"mute",style:"margin-bottom:6px"},"In the earlier plan and not in this one: shipped or closed."),h("div",null,gone.map(g=>h("div",{class:"chg"},h("b",null,g.cs+" "+g.s),h("span",null,g.mm+" · was in "+g.sec),h("span",{class:"w"},money(g.bal)))))]:note("None.")),
+    card("Balance changed",bal.length+" orders",bal.length?h("div",null,bal.map(x=>h("div",{class:"chg"},h("button",{type:"button",class:"link",onclick:open(x[0])},x[0].cs+" "+x[1].s),h("span",null,money(x[1].chg.b[0])+" → "+money(x[1].chg.b[1])),h("span",{class:"w"},x[1].chg.b[1]<x[1].chg.b[0]?"part shipped":"increased")))):note("None.")));
+  return wrap}
+function reasons(b,C){const rag=curRag(b);return rag==="R"||rag==="O"||b.late||b.mv>0||b.isNew||OF.acc7.f(b,C)||C.respB.has(b)}
+function notesText(C){const out=["PPC Pro notes, "+fd(TODAY)];
+  BLOCKS.forEach(b=>{const n=DB.notes.get(b.key);if(n&&(n.rag||n.text||n.date))out.push(b.cs+" "+b.label+": "+[n.rag,n.date?"new date "+fd(n.date):"",n.text].filter(Boolean).join(" · "))});
+  C.items.forEach(it=>{const s=ist(it);if(s.done||s.commit||s.note)out.push((poLabel(it)||ownerLabel(it))+" | "+it.t+": "+[s.done?"done":"",s.commit?"committed "+fd(s.commit):"",s.note].filter(Boolean).join(" · "))});
+  return out.join("\n")}
+function vMeeting(C){const r=C.r,wrap=h("div",{class:"stack"}),all=BLOCKS.filter(b=>blockIn(b,r)&&matchB(b)),pri=all.filter(b=>reasons(b,C)),show=S.mf==="priority"?pri:all;
+  const nNotes=BLOCKS.filter(b=>DB.notes.has(b.key)).length,nResp=C.items.filter(it=>{const s=ist(it);return s.done||s.commit||s.note}).length,cf=C.items.filter(it=>it.k==="cf");
+  const head=card("Meeting plan","built "+fd(TODAY),h("p",null,"The plan of "+fd(META.plan_date)+" with the last meeting's notes, the pending items and every response recorded here. Mark each shipment and add the decision; the notes feed the next minutes."),
+    h("ul",{class:"plain",style:"margin-top:8px"},h("li",null,pri.length+" of "+all.length+" shipments need discussion"),h("li",null,nResp+" responses recorded on items, "+nNotes+" meeting notes saved")),
+    h("p",{style:"margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center"},h("button",{type:"button",class:"btn",onclick:()=>{const t=notesText(C);S.copy=t;const done=()=>toast("Notes copied.");try{navigator.clipboard.writeText(t).then(done,()=>render())}catch(e){}render()}},"Copy notes and responses"),
+      META.links.minutes?h("a",{href:META.links.minutes},"Minutes of "+fd(META.minutes.date)):null));
+  if(S.copy)head.append(h("textarea",{rows:5,readOnly:true,value:S.copy,style:"width:100%;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)","aria-label":"Notes and responses"}));
+  wrap.append(head);
+  if(cf.length)wrap.append(card("To confirm from "+fd(META.minutes.date),cf.filter(isOpen).length+" open",h("div",null,cf.map(itemRow))));
+  const box=h("div");box.append(h("div",{class:"chipbar"},chips([["priority","Needs discussion "+pri.length],["all","All "+all.length]],S.mf,v=>{S.mf=v})));
+  if(!show.length)box.append(note("Nothing to discuss in this view."));
+  META.sections.forEach(sec=>{const inS=show.filter(b=>b.si===sec.i).sort((x,y)=>(x.insp[0]||"9").localeCompare(y.insp[0]||"9"));if(!inS.length)return;
+    box.append(h("div",{class:"sech"},h("h2",null,sec.name),h("span",null,money(sum(inS,b=>b.bal))+" · "+inS.length+" shipments")),h("div",{class:"blks"},inS.map(b=>blockEl(b,C,true))))});
+  wrap.append(box);return wrap}
+function vSetup(){const a=META.acc||{},m=META.meetings||[];
+  const src=[["Shipment plan","Plan of "+fd(META.plan_date)+": "+META.totals.n+" orders in "+BLOCKS.length+" shipments, "+money(META.totals.yet)],
+    ["Earlier plan","Plan of "+fd(META.prev_date)+", used for the changes"],["Accessories list",a.date?"Received "+fd(a.date)+": "+a.rows+" orders, "+ITEMS.filter(i=>i.k==="ap"||i.k==="am").length+" pending lines":"Not loaded"],
+    ["Meeting notes",m.length+" meetings, "+fd(m[0])+" to "+fd(last(m))],["Minutes","Meeting of "+fd(META.minutes.date)+": "+ITEMS.filter(i=>i.k==="act"&&!i.carry).length+" actions, "+ITEMS.filter(i=>i.carry).length+" carried from earlier meetings"]];
+  const tb=(rows)=>h("div",{class:"tw"},h("table",null,h("tbody",null,rows.map(x=>h("tr",null,h("td",null,h("b",null,x[0])),h("td",null,x[1]))))));
+  return h("div",{class:"stack"},
+    card("What is loaded","built "+fd(META.built),tb(src)),
+    card("How PPC Pro is updated",null,h("ul",{class:"plain"},h("li",null,"Send Claude the new shipment plan, accessories list or meeting notes and ask to update PPC Pro."),h("li",null,"Ticks, committed dates, comments and meeting notes recorded here are kept across updates."),h("li",null,"Only the owner of this page can open it until it is shared."))),
+    card("People and roles","from the plan and PPC's lists",tb(META.managers.map(x=>[x.code,(x.name||"Name to confirm")+" · marketing manager"]).concat(META.depts.filter(d=>d.k!=="other").map(d=>[d.name,d.lead||"Lead to confirm"])))),
+    card("Related pages",null,h("ul",{class:"plain"},META.links.minutes?h("li",null,h("a",{href:META.links.minutes},"PPC meeting minutes")):null,META.links.spec?h("li",null,h("a",{href:META.links.spec},"Specification for the standalone app")):null)))}
+const VIEWS={home:vHome,pending:vPending,orders:vOrders,changes:vChanges,meeting:vMeeting,setup:vSetup};
+
+/* ---------- shell ---------- */
+let dirty=false;
+const editing=()=>{const a=document.activeElement;return!!a&&$("view").contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
+function paint(){if(editing()){dirty=true;return}render()}
+function render(){if(!META)return;dirty=false;TODAY=iso(new Date());const C=context();
+  $("view").replaceChildren((VIEWS[S.tab]||vHome)(C));
+  const n=C.items.filter(it=>mine(it,C.r)&&isOpen(it)).length;
+  $("tabs").replaceChildren.apply($("tabs"),TABS.map(t=>h("button",{type:"button","aria-current":S.tab===t[0]?"page":null,onclick:()=>go(t[0])},t[1],t[0]==="pending"&&n?h("em",null,n):null)));
+  const age=dd(META.plan_date,TODAY);
+  $("fresh").textContent="Plan of "+fd(META.plan_date)+(age>3?" ("+age+" days old)":"")+" · accessories list "+fd((META.acc||{}).date)+" · last meeting "+fd(META.meeting_date);
+  const s=$("dbs");s.className=DB.state==="ok"?"ok":DB.state==="off"?"off":"";
+  s.lastChild.textContent={ok:"Responses are saved",wait:"Connecting to saved responses…",slow:"Saved responses can't be reached yet; the plan is shown without them",off:"Read only: responses can't be saved in this view"}[DB.state]}
+function setRole(v){S.role=v;S.who="";S.idept="";$("role").value=v;try{localStorage.setItem("ppc-pro-role",v)}catch(e){}}
+function roles(){const sel=$("role");sel.replaceChildren(h("option",{value:"admin"},"Adham (all departments)"),
+  h("optgroup",{label:"Marketing managers"},META.managers.map(m=>h("option",{value:"mm:"+m.code},m.code+(m.name?" · "+m.name:"")))),
+  h("optgroup",{label:"Departments"},META.depts.filter(d=>d.k!=="mgmt"&&d.k!=="other").map(d=>h("option",{value:"dept:"+d.k},d.name+(d.lead?" · "+d.lead:"")))));
+  let v="admin";try{v=localStorage.getItem("ppc-pro-role")||"admin"}catch(e){}
+  if(![].some.call(sel.options,o=>o.value===v))v="admin";S.role=v;sel.value=v}
+function fromHash(){const t=(location.hash||"").slice(1);if(VIEWS[t]&&t!==S.tab){S.tab=t;render()}}
+$("role").addEventListener("change",e=>{setRole(e.target.value);S.cap=60;render()});
+$("q").addEventListener("input",e=>{S.q=e.target.value.trim().toLowerCase();S.cap=60;if(S.q&&(S.tab==="home"||S.tab==="setup"))S.tab="orders";render()});
+$("view").addEventListener("focusout",()=>setTimeout(()=>{if(dirty&&!editing())render()},80));
+addEventListener("hashchange",fromHash);
+(async function(){
+  try{const get=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
+    const d=await Promise.all([get("data/meta.json"),get("data/blocks.json"),get("data/items.json")]);META=d[0];BLOCKS=d[1];ITEMS=d[2];prepare();roles()}
+  catch(e){META=null;$("view").replaceChildren(note("The plan data could not be loaded. Close the page and open it again."));$("fresh").textContent="";return}
+  const t=(location.hash||"").slice(1);if(VIEWS[t])S.tab=t;render();
+  let api=null;try{api=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){api=null}
+  if(!api){DB.state="off";paint();return}
+  DB.api=api;connect();
+})();
+})();
+</script>
+</body>
+</html>

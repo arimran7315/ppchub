@@ -1,0 +1,342 @@
+{
+ "plan_date": "2026-12-15",
+ "prev_date": "2026-12-10",
+ "meeting_date": "2026-12-15",
+ "built": "2026-12-16",
+ "acc": {
+  "date": "2026-12-16",
+  "rows": 36,
+  "unmatched": []
+ },
+ "month": {
+  "month": "December",
+  "shipped": 5609227,
+  "shipped_lidl": 4193581,
+  "shipped_other": 1415646,
+  "target": 12090465,
+  "target_label": "Target till 31-Dec"
+ },
+ "totals": {
+  "yet": 14381417,
+  "n": 180,
+  "ready": 887281
+ },
+ "summary": {
+  "Shipped $ Value in December": 5609227,
+  "Yet to Ship total $ Value": 14381417,
+  "Ready $ Value": 887281,
+  "Yet to Ready total $ Value": 13494136,
+  "15 to 21-Dec Plan $ Value": 3798588,
+  "22 to 31-Dec Plan $ Value": 1795369,
+  "01 to 07-Jan Plan $ Value": 643558,
+  "08 to 14-Jan Plan $ Value": 915587,
+  "15 to 21-Jan Plan $ Value": 5293172,
+  "22 to 31-Jan Plan $ Value": 632552,
+  "Yet to Plan $ Value awaiting Dates": 415310,
+  "Balance November Plan $ Value": 5018864,
+  "December Plan in System $ Value": 9362553,
+  "Other Orders $ Value": 14381417,
+  "January Plan $ Value in System": 1465536
+ },
+ "sections": [
+  {
+   "i": 0,
+   "name": "Ready, not yet shipped",
+   "short": "Ready",
+   "total": 887281,
+   "n": 25
+  },
+  {
+   "i": 1,
+   "name": "Plan 15 to 21-Dec",
+   "short": "15 to 21-Dec",
+   "total": 3798588,
+   "n": 50
+  },
+  {
+   "i": 2,
+   "name": "Plan 22 to 31-Dec",
+   "short": "22 to 31-Dec",
+   "total": 1795369,
+   "n": 51
+  },
+  {
+   "i": 3,
+   "name": "Plan 1 to 7-Jan",
+   "short": "1 to 7-Jan",
+   "total": 643558,
+   "n": 23
+  },
+  {
+   "i": 4,
+   "name": "Plan 8 to 14-Jan",
+   "short": "8 to 14-Jan",
+   "total": 915587,
+   "n": 13
+  },
+  {
+   "i": 5,
+   "name": "Plan 15 to 21-Jan",
+   "short": "15 to 21-Jan",
+   "total": 5293172,
+   "n": 8
+  },
+  {
+   "i": 6,
+   "name": "Plan 22 to 31-Jan",
+   "short": "22 to 31-Jan",
+   "total": 632552,
+   "n": 4
+  },
+  {
+   "i": 7,
+   "name": "Dates awaited / yet to plan",
+   "short": "Yet to plan",
+   "total": 415310,
+   "n": 6
+  }
+ ],
+ "managers": [
+  {
+   "code": "ASA",
+   "name": "Sharafat"
+  },
+  {
+   "code": "JIA",
+   "name": "Imtiaz"
+  },
+  {
+   "code": "AWA",
+   "name": "Waqar"
+  },
+  {
+   "code": "JAN",
+   "name": "Abid"
+  },
+  {
+   "code": "JAB",
+   "name": "Atif"
+  },
+  {
+   "code": "ASN",
+   "name": ""
+  },
+  {
+   "code": "AAM",
+   "name": ""
+  }
+ ],
+ "depts": [
+  {
+   "k": "marketing",
+   "name": "Marketing",
+   "lead": "Javed Sb"
+  },
+  {
+   "k": "purchase",
+   "name": "Purchase",
+   "lead": "Junaid Sb"
+  },
+  {
+   "k": "greige",
+   "name": "Greige (City Office)",
+   "lead": "Tipu"
+  },
+  {
+   "k": "processing",
+   "name": "Processing",
+   "lead": ""
+  },
+  {
+   "k": "cmt",
+   "name": "CMT and packing",
+   "lead": "Bhatti Sb"
+  },
+  {
+   "k": "dispatch",
+   "name": "Dispatch",
+   "lead": ""
+  },
+  {
+   "k": "ppc",
+   "name": "PPC",
+   "lead": "Imran"
+  },
+  {
+   "k": "mgmt",
+   "name": "Management",
+   "lead": "Adham"
+  },
+  {
+   "k": "other",
+   "name": "Other",
+   "lead": ""
+  }
+ ],
+ "meetings": [
+  "2026-11-09",
+  "2026-11-16",
+  "2026-11-23",
+  "2026-11-26",
+  "2026-12-10",
+  "2026-12-12",
+  "2026-12-15"
+ ],
+ "minutes": {
+  "date": "2026-12-15",
+  "position": [
+   "Shipped in December to 15-Dec: $5.61M (Lidl $4.19M, other customers $1.42M) against the target to 14-Dec of $8.46M.",
+   "Other customers: $665k is ready to ship and $1,362k is due by 21-Dec, $2,027k in all. With the $1.42M already shipped that gives about $3.4M by 21-Dec.",
+   "Target to 31-Dec: $12.09M. Everything now planned for December must ship to reach it: ready $0.89M, 15 to 21-Dec $3.80M, 22 to 31-Dec $1.80M."
+  ],
+  "confirm": [
+   "Lidl 656-660 ($1.74M balance) and Lidl 1388 ($0.40M, 19-Dec): no date was recorded in this meeting.",
+   "Value not expected by 21-Dec was noted as $190k; the RED items together with Tiajo 1353 add up to about $290k.",
+   "Nef-Nef 843: date of the second 40 ft container.",
+   "Orders after 21-Dec were not reviewed."
+  ]
+ },
+ "changes": {
+  "later": 30,
+  "earlier": 8,
+  "new": 3,
+  "split": 6,
+  "bal": 9,
+  "gone": 16,
+  "gone_bal": 1008706
+ },
+ "gone": [
+  {
+   "po": "202600875",
+   "s": "875",
+   "cs": "Linen Place",
+   "mm": "JAB",
+   "bal": 174463,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601397",
+   "s": "1397",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 135313,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601247",
+   "s": "1247",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 126575,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202600850",
+   "s": "850",
+   "cs": "Sueno",
+   "mm": "ASN",
+   "bal": 102994,
+   "sec": "Ready"
+  },
+  {
+   "po": "202601400",
+   "s": "1400",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 86150,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202600854",
+   "s": "854",
+   "cs": "Sueno",
+   "mm": "ASN",
+   "bal": 57621,
+   "sec": "Ready"
+  },
+  {
+   "po": "202600853",
+   "s": "853",
+   "cs": "Sueno",
+   "mm": "ASN",
+   "bal": 57110,
+   "sec": "Ready"
+  },
+  {
+   "po": "202601399",
+   "s": "1399",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 45740,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601191",
+   "s": "1191",
+   "cs": "Helvetica",
+   "mm": "JMA",
+   "bal": 45630,
+   "sec": "Ready"
+  },
+  {
+   "po": "202601398",
+   "s": "1398",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 42486,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601385",
+   "s": "1385",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 41173,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601248",
+   "s": "1248",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 32554,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601391-B",
+   "s": "1391-B",
+   "cs": "Kmart",
+   "mm": "JIA",
+   "bal": 28104,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601387",
+   "s": "1387",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 17211,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601386",
+   "s": "1386",
+   "cs": "Zara Home",
+   "mm": "ASA",
+   "bal": 11876,
+   "sec": "08 to 14-Dec"
+  },
+  {
+   "po": "202601394-B",
+   "s": "1394-B",
+   "cs": "Kmart",
+   "mm": "JIA",
+   "bal": 3706,
+   "sec": "08 to 14-Dec"
+  }
+ ],
+ "links": {
+  "minutes": "https://claude.ai/artifact/Jm8QjuRKotmMwx2yGymHqm",
+  "spec": "https://claude.ai/artifact/1JXzRhHoZWiy36HdYFVCzk"
+ }
+}
