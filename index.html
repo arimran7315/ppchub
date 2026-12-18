@@ -419,6 +419,9 @@ function roles(){const sel=$("role");sel.replaceChildren(h("option",{value:"admi
   h("optgroup",{label:"Marketing managers"},META.managers.map(m=>h("option",{value:"mm:"+m.code},m.code+(m.name?" · "+m.name:"")))),
   h("optgroup",{label:"Departments"},META.depts.filter(d=>d.k!=="mgmt"&&d.k!=="other").map(d=>h("option",{value:"dept:"+d.k},d.name+(d.lead?" · "+d.lead:"")))));
   let v="admin";try{v=localStorage.getItem("ppc-pro-role")||"admin"}catch(e){}
+  let u="";try{u=(new URLSearchParams(location.search).get("u")||"").trim().toLowerCase()}catch(e){}
+  if(u){const hit=[].find.call(sel.options,o=>o.value.toLowerCase()==="mm:"+u||o.value.toLowerCase()==="dept:"+u);
+    if(hit){v=hit.value;const lab=sel.closest("label");sel.style.display="none";if(lab&&lab.firstChild)lab.firstChild.textContent="Viewing as: "+hit.textContent}}
   if(![].some.call(sel.options,o=>o.value===v))v="admin";S.role=v;sel.value=v}
 function fromHash(){const t=(location.hash||"").slice(1);if(VIEWS[t]&&t!==S.tab){S.tab=t;render()}}
 $("role").addEventListener("change",e=>{setRole(e.target.value);S.cap=60;render()});
